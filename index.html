@@ -208,8 +208,8 @@
           <button type="button" id="senior-toggle" onclick="toggleSeniorMode()" class="senior-toggle hidden sm:inline-flex items-center rounded-xl px-3 py-2 text-xs transition" aria-pressed="false">
             Ver grande
           </button>
-          <button onclick="switchView('checkout', 'trial')" class="btn-shimmer bg-gradient-to-r from-brand-teal to-brand-green hover:brightness-105 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-md shadow-brand-teal/20 transition-all">
-            Probar 14 días gratis
+          <button onclick="switchView('checkout')" class="btn-shimmer bg-gradient-to-r from-brand-teal to-brand-green hover:brightness-105 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-md shadow-brand-teal/20 transition-all">
+            Activar cuenta
           </button>
         </div>
       </div>
@@ -391,9 +391,9 @@
     <section class="py-20 bg-brand-dark text-white text-center">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <span class="bg-brand-green/20 text-brand-green font-bold text-xs px-4 py-1.5 rounded-full inline-block">Garantía de satisfacción de 30 días</span>
-        <h2 class="text-3xl sm:text-4xl font-extrabold">Prueba gratis por 14 días, sin tarjeta de crédito.</h2>
-        <button onclick="switchView('checkout', 'trial')" class="btn-shimmer bg-brand-green hover:bg-brand-greenHover text-brand-dark font-extrabold px-8 py-4 rounded-2xl shadow-lg transition-all">
-          Empezar prueba gratis ahora →
+        <h2 class="text-3xl sm:text-4xl font-extrabold">Activa Mi Negocio y comienza a gestionar tu inventario hoy.</h2>
+        <button onclick="switchView('checkout')" class="btn-shimmer bg-brand-green hover:bg-brand-greenHover text-brand-dark font-extrabold px-8 py-4 rounded-2xl shadow-lg transition-all">
+          Activar mi cuenta →
         </button>
       </div>
     </section>
@@ -411,10 +411,7 @@
             <h2 class="text-2xl font-extrabold text-brand-dark">Activa tu cuenta</h2>
             <p class="text-xs text-slate-500">Mi Negocio — Plan Emprendedor El Salvador</p>
           </div>
-          <div class="flex rounded-xl border border-slate-200 overflow-hidden text-xs font-bold">
-            <button type="button" id="mode-trial" onclick="setBillingMode('trial')" class="px-4 py-2.5 bg-brand-navy text-white">Prueba 14 días ($0)</button>
-            <button type="button" id="mode-direct" onclick="setBillingMode('direct')" class="px-4 py-2.5 bg-white text-slate-600">Pagar hoy ($13.56)</button>
-          </div>
+          <span class="inline-flex items-center px-4 py-2.5 rounded-xl bg-brand-navy text-white text-xs font-bold">Plan Emprendedor · $13.56</span>
         </div>
 
         <form onsubmit="submitSubscription(event)" class="space-y-4">
@@ -427,18 +424,14 @@
             <input type="text" id="input-wa" required maxlength="9" oninput="fmtPhone(this)" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm" placeholder="7890-1234">
           </div>
 
-          <div id="trial-notice" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900">
-            <strong>Prueba gratuita de 14 días:</strong> No se solicita tarjeta ni cobro alguno hoy. Tu cuenta se guarda al instante.
-          </div>
-
-          <div id="paid-fields" class="hidden space-y-4">
+          <div id="paid-fields" class="space-y-4">
             <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900">
               <strong>Pago no conectado:</strong> esta demostración no solicita ni procesa datos bancarios. La integración real de pagos requiere activar un proveedor aprobado.
             </div>
           </div>
 
           <button type="submit" id="co-submit-btn" class="w-full btn-shimmer bg-brand-green hover:bg-brand-greenHover text-brand-dark font-extrabold py-4 rounded-xl shadow transition-all">
-            Activar mis 14 días gratis
+            Solicitar activación de pago
           </button>
         </form>
       </div>
@@ -538,9 +531,6 @@
     function switchView(view, mode) {
       document.getElementById('landing-view').classList.toggle('hidden', view === 'checkout');
       document.getElementById('checkout-view').classList.toggle('hidden', view !== 'checkout');
-      if (view === 'checkout' && mode) {
-        setBillingMode(mode);
-      }
       window.scrollTo(0, 0);
     }
 
@@ -1038,25 +1028,8 @@
     }
 
     /* Checkout */
-    let currentBilling = 'trial';
+    let currentBilling = 'direct';
     let currentPayment = 'visa-mc';
-
-    function setBillingMode(mode) {
-      currentBilling = mode;
-      const isTrial = mode === 'trial';
-      document.getElementById('mode-trial').className = isTrial
-        ? 'px-4 py-2.5 bg-brand-navy text-white'
-        : 'px-4 py-2.5 bg-white text-slate-600';
-      document.getElementById('mode-direct').className = !isTrial
-        ? 'px-4 py-2.5 bg-brand-navy text-white'
-        : 'px-4 py-2.5 bg-white text-slate-600';
-
-      document.getElementById('trial-notice').classList.toggle('hidden', !isTrial);
-      document.getElementById('paid-fields').classList.toggle('hidden', isTrial);
-      document.getElementById('co-submit-btn').textContent = isTrial
-        ? 'Activar mis 14 días gratis (sin tarjeta)'
-        : 'Solicitar activación de pago';
-    }
 
     function selectPaymentMethod(method) {
       currentPayment = method;
@@ -1105,13 +1078,13 @@
         name,
         wa: '+503 ' + wa,
         mode: currentBilling,
-        method: currentBilling === 'trial' ? 'Sin tarjeta (prueba 14 días)' : currentPayment,
+        method: currentPayment,
         createdAt: new Date().toISOString()
       });
       state.transactions.unshift({
         id: Date.now(),
         type: 'cuenta',
-        title: `Cuenta ${currentBilling === 'trial' ? 'prueba 14 días' : 'activa'}: ${name}`,
+        title: `Cuenta activa: ${name}`,
         detail: `WhatsApp +503 ${wa}`,
         time: new Date().toLocaleTimeString('es-SV', { hour: '2-digit', minute: '2-digit' })
       });
@@ -1120,20 +1093,17 @@
 
       document.getElementById('co-form-card').classList.add('hidden');
       document.getElementById('co-success-card').classList.remove('hidden');
-      document.getElementById('co-summary-text').textContent = currentBilling === 'trial'
-        ? `Listo, ${name}. Se guardó tu prueba gratuita de 14 días para el número +503 ${wa} sin solicitar tarjeta.`
-        : `Listo, ${name}. Se guardó tu solicitud de activación para el número +503 ${wa}. El cobro todavía no está conectado en esta demo.`;
+      document.getElementById('co-summary-text').textContent =
+        `Listo, ${name}. Se guardó tu solicitud de activación para el número +503 ${wa}. El cobro todavía no está conectado en esta demo.`;
     }
 
     function resetCheckoutView() {
       document.querySelector('#checkout-view form').reset();
       document.getElementById('co-success-card').classList.add('hidden');
       document.getElementById('co-form-card').classList.remove('hidden');
-      setBillingMode('trial');
     }
 
     renderDashboard();
-    setBillingMode('trial');
 
     function toggleSeniorMode() {
       const enabled = !document.body.classList.contains('senior-mode');
